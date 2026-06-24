@@ -1,0 +1,1010 @@
+
+<title>44교시 생존수업 — 전국 학교 괴담 지도</title>
+<style>
+:root {
+  --void: #06060f;
+  --panel: #0c0c1e;
+  --panel2: #101028;
+  --border: #1c1c38;
+  --ui: #c0b9a8;
+  --ui-muted: #686058;
+  --paper: #f0e8d0;
+  --paper2: #e4d8be;
+  --paper-line: rgba(120,100,70,0.13);
+  --ink: #1a160e;
+  --ink2: #4a3e2e;
+  --red: #bf0018;
+  --red-dim: rgba(191,0,24,0.14);
+  --amber: #c86400;
+  --amber-dim: rgba(200,100,0,0.14);
+  --yellow: #9a7c00;
+  --yellow-dim: rgba(154,124,0,0.12);
+  --gray-stamp: #5a5450;
+  --font-ko: 'Apple SD Gothic Neo','Malgun Gothic','Nanum Gothic',sans-serif;
+  --font-mono: 'SF Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--void);
+  color:var(--ui);
+  font-family:var(--font-ko);
+  font-size:14px;
+  line-height:1.6;
+  display:flex;
+  flex-direction:column;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.035) 3px,rgba(0,0,0,0.035) 4px);
+  pointer-events:none;z-index:999;
+}
+
+/* ── HEADER ── */
+.hdr{
+  display:flex;align-items:center;gap:20px;
+  padding:10px 20px;
+  border-bottom:1px solid var(--border);
+  background:var(--panel);
+  flex-shrink:0;
+  z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-num{
+  font-size:38px;font-weight:900;line-height:1;
+  color:var(--paper);letter-spacing:-2px;
+  position:relative;
+}
+.logo-num::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:3px;background:var(--red);
+}
+.logo-txt{font-size:11px;font-weight:700;color:var(--ui);line-height:1.4;letter-spacing:0.04em}
+.logo-txt span{display:block;color:var(--ui-muted);font-weight:400;font-size:10px}
+.hdr-div{width:1px;height:30px;background:var(--border);flex-shrink:0}
+.hdr-stats{display:flex;gap:24px;flex:1}
+.stat{display:flex;flex-direction:column;gap:1px}
+.stat-lbl{font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ui-muted);font-family:var(--font-mono)}
+.stat-val{font-size:17px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stat-val.r{color:var(--red)}.stat-val.a{color:var(--amber)}.stat-val.y{color:var(--yellow)}
+.btn-report{
+  padding:8px 16px;background:var(--red);color:#fff;border:none;
+  font-family:var(--font-ko);font-size:13px;font-weight:700;cursor:pointer;
+  letter-spacing:0.04em;flex-shrink:0;transition:background 0.1s;
+}
+.btn-report:hover{background:#d80020}
+
+/* ── LAYOUT ── */
+.layout{
+  display:grid;grid-template-columns:210px 1fr 252px;
+  flex:1;min-height:0;overflow:hidden;
+}
+.col{height:100%;overflow-y:auto}
+.col::-webkit-scrollbar{width:3px}
+.col::-webkit-scrollbar-track{background:var(--panel)}
+.col::-webkit-scrollbar-thumb{background:var(--border)}
+
+/* ── LEFT: school list ── */
+.school-col{background:var(--panel);border-right:1px solid var(--border)}
+.col-hdr{
+  padding:12px 14px 10px;border-bottom:1px solid var(--border);
+  font-size:9px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--ui-muted);font-family:var(--font-mono);
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;background:var(--panel);z-index:10;
+}
+.school-item{
+  padding:12px 14px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background 0.1s;
+  border-left:3px solid transparent;
+}
+.school-item:hover{background:var(--panel2)}
+.school-item.active{background:var(--panel2);border-left-color:var(--red)}
+.s-name{font-size:13px;font-weight:700;color:var(--ui);margin-bottom:4px}
+.s-meta{display:flex;align-items:center;gap:8px}
+.s-region{font-size:10px;color:var(--ui-muted)}
+.ddots{display:flex;gap:2px}
+.dd{width:6px;height:6px;border-radius:50%;background:var(--border)}
+.dd.r{background:var(--red)}.dd.a{background:var(--amber)}.dd.y{background:var(--yellow)}
+.s-cnt{font-size:10px;color:var(--ui-muted);font-family:var(--font-mono);margin-left:auto}
+
+/* ── CENTER ── */
+.center-col{background:var(--void);display:flex;flex-direction:column}
+
+/* welcome */
+.welcome{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:12px;padding:40px;text-align:center;
+}
+.w-num{
+  font-size:110px;font-weight:900;color:var(--border);
+  line-height:1;letter-spacing:-8px;user-select:none;
+}
+.w-txt{color:var(--ui-muted);font-size:13px;max-width:280px;line-height:1.7}
+.w-hint{
+  margin-top:8px;font-size:10px;font-family:var(--font-mono);
+  letter-spacing:0.1em;color:var(--border);text-transform:uppercase;
+}
+
+/* school view */
+.school-view{display:flex;flex-direction:column;min-height:100%}
+.sv-hdr{
+  padding:18px 22px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:14px;flex-shrink:0;
+}
+.sv-info{flex:1}
+.sv-name{font-size:21px;font-weight:900;color:var(--paper);letter-spacing:-0.5px}
+.sv-region{font-size:11px;color:var(--ui-muted);margin-top:1px;font-family:var(--font-mono)}
+.sv-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;font-size:10px;font-family:var(--font-mono);
+  letter-spacing:0.06em;border:1px solid currentColor;
+}
+.badge.r{color:var(--red);background:var(--red-dim)}
+.badge.a{color:var(--amber);background:var(--amber-dim)}
+.badge.y{color:var(--yellow);background:var(--yellow-dim)}
+
+/* floor plan section */
+.fp-section{padding:18px 22px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sec-title{
+  font-size:9px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--ui-muted);font-family:var(--font-mono);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-title::before,.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.fp-wrap{
+  background:var(--paper);
+  background-image:linear-gradient(var(--paper-line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--paper-line) 1px,transparent 1px);
+  background-size:18px 18px;
+  padding:14px 14px 14px 42px;
+  position:relative;
+  border:1px solid #c4b898;
+}
+.fp-floor{
+  display:grid;
+  grid-template-columns:72px 72px 32px 1fr 1fr 72px;
+  gap:2px;margin-bottom:2px;position:relative;
+}
+.fp-floor-lbl{
+  position:absolute;left:-36px;top:50%;transform:translateY(-50%);
+  font-size:9px;color:var(--ink2);font-family:var(--font-mono);
+  letter-spacing:0.06em;white-space:nowrap;
+}
+.fp-floor.full{grid-template-columns:1fr}
+.room{
+  height:42px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  background:#e6dcc4;border:1px solid #c0b490;
+  cursor:pointer;position:relative;transition:filter 0.12s;
+  padding:3px;
+}
+.room:hover{filter:brightness(1.06);z-index:1}
+.room.sel{outline:2px solid var(--ink);z-index:2}
+.room.stairs{background:#d6ccb4;cursor:default;font-size:16px;color:var(--ink2)}
+.room.d0{background:#ffd8d8;border-color:var(--red)}
+.room.d1{background:#ffe8cc;border-color:var(--amber)}
+.room.d2{background:#fdf5c0;border-color:var(--yellow)}
+.room-lbl{font-size:9px;color:var(--ink2);text-align:center;line-height:1.2;font-family:var(--font-ko)}
+.room-dot{width:5px;height:5px;border-radius:50%}
+.room.d0 .room-dot{background:var(--red);animation:pdot 1.5s ease-in-out infinite}
+.room.d1 .room-dot{background:var(--amber)}
+.room.d2 .room-dot{background:var(--yellow)}
+@keyframes pdot{0%,100%{opacity:1;box-shadow:0 0 3px var(--red)}50%{opacity:.4;box-shadow:0 0 7px var(--red)}}
+.fp-filter-note{
+  margin-top:8px;font-size:10px;color:var(--ui-muted);font-family:var(--font-mono);
+  text-align:center;letter-spacing:0.05em;
+}
+
+/* story feed */
+.sf-section{padding:18px 22px;flex:1}
+.story-cards{display:flex;flex-direction:column;gap:14px}
+.scard{
+  background:var(--paper);
+  background-image:linear-gradient(var(--paper-line) 1px,transparent 1px);
+  background-size:100% 22px;background-position:0 11px;
+  padding:14px 18px;border:1px solid #c4b898;
+  position:relative;cursor:pointer;transition:box-shadow 0.12s;
+}
+.scard:hover{box-shadow:0 3px 18px rgba(0,0,0,.35)}
+.scard-stamp{
+  position:absolute;top:12px;right:16px;
+  font-size:10px;font-weight:900;letter-spacing:0.1em;
+  border:2px solid currentColor;padding:2px 7px;
+  transform:rotate(-7deg);font-family:var(--font-mono);
+}
+.scard-stamp.r{color:var(--red)}.scard-stamp.a{color:var(--amber)}
+.scard-stamp.y{color:var(--yellow)}.scard-stamp.g{color:var(--gray-stamp)}
+.scard-top{display:flex;gap:6px;align-items:center;margin-bottom:5px}
+.tag-loc{
+  font-size:9px;background:var(--ink);color:var(--paper);
+  padding:1px 6px;font-family:var(--font-mono);letter-spacing:0.04em;
+}
+.tag-time{font-size:9px;color:var(--ink2);font-family:var(--font-mono)}
+.tag-type{font-size:11px}
+.scard-title{
+  font-size:14px;font-weight:700;color:var(--ink);
+  line-height:1.3;margin-bottom:5px;padding-right:70px;
+}
+.scard-body{font-size:12px;color:var(--ink2);line-height:1.75;margin-bottom:10px}
+.scard-footer{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.htag{font-size:10px;color:var(--amber);font-family:var(--font-mono)}
+.scard-votes{
+  margin-left:auto;font-size:10px;color:var(--ink2);
+  font-family:var(--font-mono);display:flex;align-items:center;gap:3px;
+}
+
+/* ── RIGHT ── */
+.right-col{background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column}
+.rsec{padding:14px;border-bottom:1px solid var(--border)}
+.rsec-ttl{
+  font-size:9px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--ui-muted);font-family:var(--font-mono);margin-bottom:10px;
+}
+/* hashtags */
+.htag-list{display:flex;flex-direction:column;gap:4px}
+.htag-item{
+  display:flex;align-items:center;gap:8px;padding:5px 7px;
+  background:var(--panel2);cursor:pointer;transition:background 0.1s;
+}
+.htag-item:hover{background:var(--border)}
+.htag-rank{font-size:10px;color:var(--ui-muted);font-family:var(--font-mono);width:12px;flex-shrink:0}
+.htag-name{font-size:11px;color:var(--amber);font-family:var(--font-mono);flex:1}
+.htag-cnt{font-size:10px;color:var(--ui-muted);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+/* legend */
+.legend{display:flex;flex-direction:column;gap:8px}
+.leg-item{display:flex;align-items:flex-start;gap:9px}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.leg-dot.r{background:var(--red);box-shadow:0 0 4px var(--red)}
+.leg-dot.a{background:var(--amber)}.leg-dot.y{background:var(--yellow)}.leg-dot.g{background:var(--gray-stamp)}
+.leg-txt .lt{font-size:11px;color:var(--ui);font-weight:700}
+.leg-txt .ld{font-size:10px;color:var(--ui-muted);margin-top:1px;line-height:1.4}
+/* type grid */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.type-cell{background:var(--panel2);padding:8px;display:flex;flex-direction:column;gap:2px}
+.tc-icon{font-size:15px}
+.tc-name{font-size:9px;color:var(--ui-muted);line-height:1.2}
+.tc-cnt{font-size:13px;font-weight:700;color:var(--ui);font-variant-numeric:tabular-nums}
+
+/* ── MODAL ── */
+.modal-ov{
+  display:none;position:fixed;inset:0;
+  background:rgba(6,6,15,.87);z-index:500;
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(5px);
+}
+.modal-ov.open{display:flex}
+.modal{
+  background:var(--paper);
+  background-image:linear-gradient(var(--paper-line) 1px,transparent 1px);
+  background-size:100% 26px;background-position:0 13px;
+  width:100%;max-width:500px;max-height:90vh;overflow-y:auto;
+  border:1px solid #c4b898;position:relative;
+}
+.modal::-webkit-scrollbar{width:3px}
+.modal::-webkit-scrollbar-thumb{background:#c4b898}
+.mhdr{
+  padding:18px 20px 14px;border-bottom:1px solid #c4b898;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  position:sticky;top:0;background:var(--paper);
+  background-image:linear-gradient(var(--paper-line) 1px,transparent 1px);
+  background-size:100% 26px;background-position:0 13px;z-index:1;
+}
+.mhdr-info{}
+.m-title{font-size:16px;font-weight:900;color:var(--ink)}
+.m-sub{font-size:10px;color:var(--ink2);font-family:var(--font-mono);margin-top:2px}
+.m-close{
+  background:none;border:none;color:var(--ink2);font-size:22px;
+  cursor:pointer;line-height:1;padding:2px;flex-shrink:0;
+}
+.mbody{padding:18px 20px}
+.fg{margin-bottom:14px}
+.flbl{
+  display:block;font-size:9px;font-family:var(--font-mono);
+  letter-spacing:0.12em;color:var(--ink2);margin-bottom:5px;
+}
+.finput,.ftarea,.fsel{
+  width:100%;background:rgba(255,255,255,.45);
+  border:1px solid #c4b898;border-bottom:2px solid var(--ink);
+  padding:7px 9px;font-family:var(--font-ko);font-size:13px;color:var(--ink);outline:none;
+}
+.finput:focus,.ftarea:focus,.fsel:focus{
+  background:rgba(255,255,255,.65);border-bottom-color:var(--red);
+}
+.ftarea{height:90px;resize:vertical}
+.fsel{appearance:none;-webkit-appearance:none;cursor:pointer}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-analyze{
+  width:100%;padding:11px;background:var(--ink);color:var(--paper);
+  border:none;font-family:var(--font-ko);font-size:14px;font-weight:700;
+  cursor:pointer;letter-spacing:0.04em;margin-top:6px;transition:background 0.12s;
+}
+.btn-analyze:hover{background:#2a2014}
+/* analysis result */
+.aresult{
+  margin-top:18px;border:1px solid #c4b898;
+  background:rgba(255,255,255,.25);
+}
+.aresult-hdr{
+  background:var(--ink);color:var(--paper);
+  padding:7px 13px;font-size:9px;font-family:var(--font-mono);
+  letter-spacing:0.15em;display:flex;align-items:center;gap:8px;
+}
+.abody{padding:14px 13px;display:flex;flex-direction:column;gap:10px}
+.arow{display:flex;align-items:flex-start;gap:10px}
+.akey{font-size:9px;font-family:var(--font-mono);letter-spacing:0.08em;color:var(--ink2);width:56px;flex-shrink:0;padding-top:2px}
+.aval{font-size:12px;color:var(--ink);flex:1}
+.astamp{
+  font-size:16px;font-weight:900;letter-spacing:0.1em;
+  border:2px solid currentColor;padding:3px 10px;
+  transform:rotate(-5deg);display:inline-block;font-family:var(--font-mono);
+}
+.astamp.r{color:var(--red)}.astamp.a{color:var(--amber)}.astamp.y{color:var(--yellow)}.astamp.g{color:var(--gray-stamp)}
+.atags{display:flex;flex-wrap:wrap;gap:4px}
+.atag{font-size:10px;color:var(--amber);font-family:var(--font-mono)}
+.btn-submit{
+  width:100%;padding:11px;background:var(--red);color:#fff;
+  border:none;font-family:var(--font-ko);font-size:14px;font-weight:700;
+  cursor:pointer;margin-top:14px;transition:background 0.12s;
+}
+.btn-submit:hover{background:#d80020}
+/* scanning */
+.scanning{padding:20px;text-align:center}
+.scan-line{font-family:var(--font-mono);font-size:11px;color:var(--ink2);margin-bottom:4px}
+.scan-cur{animation:blink 0.5s step-start infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hidden{display:none!important}
+/* rejected state */
+.aresult.rejected .aresult-hdr{background:var(--red)}
+.rejected-stamp{
+  font-size:28px;font-weight:900;letter-spacing:0.12em;
+  color:var(--red);border:3px solid var(--red);
+  padding:6px 16px;transform:rotate(-8deg);
+  display:inline-block;font-family:var(--font-mono);
+  margin-bottom:10px;
+}
+.rejected-msg{font-size:12px;color:var(--ink2);line-height:1.7;margin-bottom:8px}
+.rejected-tip{
+  font-size:11px;color:var(--ink2);background:rgba(191,0,24,0.07);
+  border-left:3px solid var(--red);padding:8px 10px;line-height:1.6;
+}
+/* form rules note */
+.form-rules{
+  background:rgba(0,0,0,0.06);border-left:3px solid #c4b898;
+  padding:8px 10px;margin-bottom:16px;
+}
+.form-rules p{font-size:10px;color:var(--ink2);line-height:1.6;font-family:var(--font-mono)}
+.form-rules strong{color:var(--red);font-weight:700}
+
+/* success toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--ui);padding:12px 18px;font-size:13px;
+  font-family:var(--font-mono);z-index:600;
+  transform:translateY(60px);opacity:0;
+  transition:all 0.3s ease;
+}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+
+<!-- ── HEADER ── -->
+<header class="hdr">
+  <div class="logo">
+    <span class="logo-num">44</span>
+    <div class="logo-txt">교시 생존수업<span>전국 학교 괴담 지도</span></div>
+  </div>
+  <div class="hdr-div"></div>
+  <div class="hdr-stats">
+    <div class="stat"><span class="stat-lbl">등록 학교</span><span class="stat-val" id="s-schools">4</span></div>
+    <div class="stat"><span class="stat-lbl">총 괴담</span><span class="stat-val" id="s-stories">11</span></div>
+    <div class="stat"><span class="stat-lbl">절대금지 구역</span><span class="stat-val r" id="s-banned">7</span></div>
+    <div class="stat"><span class="stat-lbl">위험 지수</span><span class="stat-val a" id="s-danger">4.2</span></div>
+  </div>
+  <button class="btn-report" onclick="openModal()">+ 괴담 제보</button>
+</header>
+
+<!-- ── LAYOUT ── -->
+<div class="layout">
+
+  <!-- LEFT -->
+  <div class="col school-col">
+    <div class="col-hdr">
+      <span>학교 목록</span>
+      <span id="school-cnt" style="color:var(--ui)">4</span>
+    </div>
+    <div id="school-list"></div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="col center-col" id="center">
+    <div class="welcome" id="welcome">
+      <div class="w-num">44</div>
+      <div class="w-txt">학교마다 숨겨진 괴담이 있습니다.<br>왼쪽에서 학교를 선택하거나<br>새 괴담을 제보하세요.</div>
+      <div class="w-hint">▲ 위험 구역은 절대 혼자 가지 마세요</div>
+    </div>
+    <div class="school-view hidden" id="school-view">
+      <div class="sv-hdr">
+        <div class="sv-info">
+          <div class="sv-name" id="sv-name"></div>
+          <div class="sv-region" id="sv-region"></div>
+          <div class="sv-badges" id="sv-badges"></div>
+        </div>
+      </div>
+      <div class="fp-section">
+        <div class="sec-title">위험 구역 배치도</div>
+        <div class="fp-wrap" id="fp-wrap"></div>
+        <div class="fp-filter-note" id="fp-note">구역을 클릭하면 해당 장소 괴담만 필터링됩니다</div>
+      </div>
+      <div class="sf-section">
+        <div class="sec-title" id="sf-title">괴담 목록</div>
+        <div class="story-cards" id="story-cards"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col right-col">
+    <div class="rsec">
+      <div class="rsec-ttl">트렌딩 해시태그</div>
+      <div class="htag-list" id="htag-list"></div>
+    </div>
+    <div class="rsec">
+      <div class="rsec-ttl">위험도 범례</div>
+      <div class="legend">
+        <div class="leg-item"><span class="leg-dot r"></span><div class="leg-txt"><div class="lt">절대금지</div><div class="ld">진입 자체가 위험. 검은 원 수준의 이상 현상 보고</div></div></div>
+        <div class="leg-item"><span class="leg-dot a"></span><div class="leg-txt"><div class="lt">주의요망</div><div class="ld">복수의 목격담. 혼자 접근 자제 권고</div></div></div>
+        <div class="leg-item"><span class="leg-dot y"></span><div class="leg-txt"><div class="lt">목격담 있음</div><div class="ld">단발성 제보. 주의를 기울이면 안전</div></div></div>
+        <div class="leg-item"><span class="leg-dot g"></span><div class="leg-txt"><div class="lt">루머 수준</div><div class="ld">확인되지 않은 소문. 진위 불명</div></div></div>
+      </div>
+    </div>
+    <div class="rsec">
+      <div class="rsec-ttl">괴담 유형 현황</div>
+      <div class="type-grid">
+        <div class="type-cell"><span class="tc-icon">👻</span><span class="tc-name">귀신 출몰</span><span class="tc-cnt" id="t1">4</span></div>
+        <div class="type-cell"><span class="tc-icon">🎵</span><span class="tc-name">소리·환청</span><span class="tc-cnt" id="t2">3</span></div>
+        <div class="type-cell"><span class="tc-icon">⚡</span><span class="tc-name">기이한 현상</span><span class="tc-cnt" id="t3">3</span></div>
+        <div class="type-cell"><span class="tc-icon">🚫</span><span class="tc-name">저주·금기</span><span class="tc-cnt" id="t4">1</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-ov" id="modal" onclick="bgClose(event)">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mhdr-info">
+        <div class="m-title">괴담 제보</div>
+        <div class="m-sub">제보 내용은 AI가 분석하여 자동 분류됩니다</div>
+      </div>
+      <button class="m-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="mbody">
+      <div class="fg">
+        <label class="flbl">학교명</label>
+        <input class="finput" id="f-school" placeholder="예: 서울 ○○고등학교" autocomplete="off" list="school-suggestions">
+        <datalist id="school-suggestions"></datalist>
+      </div>
+      <div class="fg">
+        <label class="flbl">제목</label>
+        <input class="finput" id="f-title" placeholder="괴담 제목을 입력하세요" autocomplete="off">
+      </div>
+      <div class="frow">
+        <div class="fg" style="margin:0">
+          <label class="flbl">주요 장소</label>
+          <select class="fsel" id="f-location">
+            <option value="화장실">화장실</option>
+            <option value="음악실">음악실</option>
+            <option value="과학실">과학실</option>
+            <option value="도서관">도서관</option>
+            <option value="옥상">옥상</option>
+            <option value="지하창고">지하창고</option>
+            <option value="복도">복도</option>
+            <option value="체육관">체육관</option>
+            <option value="계단">계단</option>
+            <option value="매점">매점</option>
+            <option value="교실">교실</option>
+            <option value="운동장">운동장</option>
+          </select>
+        </div>
+        <div class="fg" style="margin:0">
+          <label class="flbl">발생 시간대</label>
+          <select class="fsel" id="f-time">
+            <option value="야간자율학습">야간자율학습(야자)</option>
+            <option value="방과후">방과 후</option>
+            <option value="점심시간">점심시간</option>
+            <option value="새벽청소">새벽·청소시간</option>
+            <option value="수업중">수업 중</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:14px">
+        <label class="flbl">괴담 내용</label>
+        <textarea class="ftarea" id="f-content" placeholder="목격하거나 전해들은 내용을 구체적으로 적어주세요. 시간, 장소, 상황을 포함하면 분류 정확도가 높아집니다."></textarea>
+      </div>
+      <div class="form-rules">
+        <p><strong>등록 불가 내용</strong> — 실존 인물 실명·개인정보, 학교폭력·범죄 행위, 특정인 비방·명예훼손.<br>괴담은 초자연적 현상과 장소에 관한 것이어야 합니다. 실명 대신 '한 학생', '어떤 선생님' 등으로 표현해주세요.</p>
+      </div>
+      <button class="btn-analyze" onclick="doAnalyze()">▶ 분석하기</button>
+      <div id="analysis-area"></div>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const SCHOOLS = [
+  {
+    id:1, name:'서울 백운고등학교', region:'서울특별시 마포구', danger:5,
+    badges:[{cls:'r',txt:'절대금지 구역 3개'},{cls:'a',txt:'주의요망 2개'}],
+    dangerZones:{'rooftop':1,'toilet-3f-w':0,'music':1,'toilet-3f-m':2,'science':2,'library':0,'basement':0},
+    stories:[
+      {id:101,title:'4층 여자화장실 세 번째 칸',loc:'4층 화장실',room:'toilet-3f-w',time:'야간자율학습',type:'귀신출몰',typeIcon:'👻',
+       danger:0,stampCls:'r',stampTxt:'절대금지',
+       content:'야자 끝나고 혼자 화장실 갔는데 세 번째 칸에서 계속 흐느끼는 소리가 났어요. 분명 아무도 없었는데... 나중에 찾아보니 3년 전에 그 칸에서 사고가 있었다고 했습니다.',
+       hashtags:['#4층화장실금지','#야자공포','#흐느끼는소리','#혼자가지마'],votes:347},
+      {id:102,title:'음악실 자정의 피아노 소리',loc:'음악실',room:'music',time:'방과 후',type:'소리·환청',typeIcon:'🎵',
+       danger:1,stampCls:'a',stampTxt:'주의요망',
+       content:'음악 선생님이 퇴근하고 분명히 문을 잠갔는데, 방과 후 복도를 지나가면 피아노 소리가 들린다는 제보가 여러 건입니다. 소리는 항상 같은 곡이라고 합니다.',
+       hashtags:['#음악실피아노','#방과후주의','#같은곡반복'],votes:218},
+      {id:103,title:'도서관 \"그 책\"을 빌린 사람들',loc:'도서관',room:'library',time:'점심시간',type:'저주·금기',typeIcon:'🚫',
+       danger:0,stampCls:'r',stampTxt:'절대금지',
+       content:'도서관 맨 안쪽 서가에 제목 없는 책이 하나 있는데, 그 책을 빌려간 사람들이 하나같이 며칠 뒤 등교를 안 했습니다. 사서 선생님도 그 책의 존재를 모른다고 합니다.',
+       hashtags:['#제목없는책','#도서관조심','#빌리지마','#실종관련'],votes:512},
+      {id:104,title:'옥상 난간에 앉아있는 사람',loc:'옥상',room:'rooftop',time:'새벽청소',type:'귀신출몰',typeIcon:'👻',
+       danger:1,stampCls:'a',stampTxt:'주의요망',
+       content:'새벽 청소 당번 때 실수로 옥상 문이 열려있었는데, 난간에 교복 입은 사람이 앉아있었습니다. 불렀더니 뒤를 돌아봤는데... 얼굴이 없었다고 합니다.',
+       hashtags:['#옥상금지','#얼굴없는사람','#새벽청소주의'],votes:289},
+    ]
+  },
+  {
+    id:2, name:'인천 광명중학교', region:'인천광역시 부평구', danger:3,
+    badges:[{cls:'r',txt:'절대금지 구역 1개'},{cls:'a',txt:'목격담 다수'}],
+    dangerZones:{'class-3-1':0,'science':1},
+    stories:[
+      {id:201,title:'과학실 인체모형의 자세가 달라진다',loc:'과학실',room:'science',time:'방과 후',type:'기이한 현상',typeIcon:'⚡',
+       danger:1,stampCls:'a',stampTxt:'주의요망',
+       content:'분명 퇴근하기 전에 인체모형 자세를 확인했는데 다음날 자세가 바뀌어 있다는 선생님 제보입니다. CCTV에는 아무도 안 잡혔습니다.',
+       hashtags:['#과학실조심','#인체모형','#CCTV없음'],votes:156},
+      {id:202,title:'3층 복도 끝에 없는 교실',loc:'3층 끝 복도',room:'class-3-1',time:'수업 중',type:'기이한 현상',typeIcon:'⚡',
+       danger:0,stampCls:'r',stampTxt:'절대금지',
+       content:'학교 도면에는 3층이 끝까지 나와있는데, 실제로 가보면 복도 끝에 벽이 있고 문이 없습니다. 그런데 몇몇 학생들은 그 자리에 분명히 교실이 있었다고 기억합니다.',
+       hashtags:['#없는교실','#도면불일치','#기억왜곡','#3층끝'],votes:423},
+    ]
+  },
+  {
+    id:3, name:'부산 해운대고등학교', region:'부산광역시 해운대구', danger:2,
+    badges:[{cls:'a',txt:'주의요망 1개'},{cls:'y',txt:'목격담 있음'}],
+    dangerZones:{'gym':1,'cafeteria':2},
+    stories:[
+      {id:301,title:'체육관 창고에서 나오는 공 튀기는 소리',loc:'체육관',room:'gym',time:'방과 후',type:'소리·환청',typeIcon:'🎵',
+       danger:1,stampCls:'a',stampTxt:'주의요망',
+       content:'체육관 창고는 자물쇠가 두 개 걸려있고 체육 선생님만 열 수 있는데, 방과 후에 창고 쪽에서 농구공 튀기는 소리가 들린다고 합니다.',
+       hashtags:['#체육창고','#공소리','#방과후주의'],votes:87},
+      {id:302,title:'매점 아주머니 얼굴이 조금씩 달라진다',loc:'매점',room:'cafeteria',time:'점심시간',type:'기이한 현상',typeIcon:'⚡',
+       danger:2,stampCls:'y',stampTxt:'목격담',
+       content:'매점 아주머니 얼굴을 오래 쳐다보면 조금씩 달라진다고 합니다. 아무도 정확하게 설명은 못하지만 왠지 모르게 불안하다고 합니다.',
+       hashtags:['#매점괴담','#얼굴변화','#점심시간'],votes:44},
+    ]
+  },
+  {
+    id:4, name:'대구 성명고등학교', region:'대구광역시 수성구', danger:1,
+    badges:[{cls:'y',txt:'목격담 있음'}],
+    dangerZones:{'gym':2},
+    stories:[
+      {id:401,title:'밤에 운동장 트랙을 도는 사람',loc:'운동장',room:'gym',time:'야간',type:'귀신출몰',typeIcon:'👻',
+       danger:2,stampCls:'y',stampTxt:'목격담',
+       content:'학교 경비 아저씨가 밤에 CCTV를 보다가 운동장 트랙에 교복 입은 학생이 뛰고 있는 걸 봤다고 합니다. 나가봤더니 아무도 없었다고 합니다.',
+       hashtags:['#운동장괴담','#야간교복','#CCTV목격'],votes:62},
+    ]
+  },
+];
+
+const TRENDING = [
+  {tag:'#야자공포',cnt:847},{tag:'#화장실금지',cnt:623},{tag:'#방과후주의',cnt:541},
+  {tag:'#귀신목격담',cnt:489},{tag:'#없는교실',cnt:423},{tag:'#도서관조심',cnt:398},
+  {tag:'#소리이상',cnt:312},{tag:'#얼굴없음',cnt:289},
+];
+
+// floor plan room defs
+const FLOORS = [
+  {id:'rooftop', lbl:'옥상', floor:'옥상', full:true},
+  // 3F
+  {id:'toilet-3f-w', lbl:'화장실(여)', floor:'3F'},
+  {id:'music',        lbl:'음악실',     floor:'3F'},
+  {id:'stairs-3f',    lbl:'↕',          floor:'3F', stairs:true},
+  {id:'class-3-1',    lbl:'3-1',        floor:'3F'},
+  {id:'class-3-2',    lbl:'3-2',        floor:'3F'},
+  {id:'toilet-3f-m',  lbl:'화장실(남)', floor:'3F'},
+  // 2F
+  {id:'toilet-2f-w',  lbl:'화장실(여)', floor:'2F'},
+  {id:'science',      lbl:'과학실',     floor:'2F'},
+  {id:'stairs-2f',    lbl:'↕',          floor:'2F', stairs:true},
+  {id:'class-2-1',    lbl:'2-1',        floor:'2F'},
+  {id:'class-2-2',    lbl:'2-2',        floor:'2F'},
+  {id:'toilet-2f-m',  lbl:'화장실(남)', floor:'2F'},
+  // 1F
+  {id:'library',      lbl:'도서관',     floor:'1F'},
+  {id:'cafeteria',    lbl:'매점',       floor:'1F'},
+  {id:'stairs-1f',    lbl:'↕',          floor:'1F', stairs:true},
+  {id:'class-1-1',    lbl:'1-1',        floor:'1F'},
+  {id:'class-1-2',    lbl:'1-2',        floor:'1F'},
+  {id:'gym',          lbl:'체육관',     floor:'1F'},
+  // B1
+  {id:'basement',     lbl:'지하창고',   floor:'B1', full:true},
+];
+
+// ── STATE ──
+let currentSchool = null;
+let filterRoom = null;
+
+// ── INIT ──
+function init() {
+  renderSchoolList();
+  renderTrending();
+  populateSchoolSelect();
+}
+
+function renderSchoolList() {
+  const el = document.getElementById('school-list');
+  el.innerHTML = SCHOOLS.map(s => {
+    const dots = Array.from({length:5}, (_,i) => {
+      const cls = i < s.danger ? (s.danger>=4?'r':s.danger>=3?'a':'y') : '';
+      return `<span class="dd ${cls}"></span>`;
+    }).join('');
+    return `<div class="school-item${currentSchool&&currentSchool.id===s.id?' active':''}" onclick="selectSchool(${s.id})">
+      <div class="s-name">${s.name}</div>
+      <div class="s-meta">
+        <span class="s-region">${s.region.split(' ')[0]}</span>
+        <span class="ddots">${dots}</span>
+        <span class="s-cnt">${s.stories.length}건</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTrending() {
+  const el = document.getElementById('htag-list');
+  el.innerHTML = TRENDING.map((h,i) =>
+    `<div class="htag-item">
+      <span class="htag-rank">${i+1}</span>
+      <span class="htag-name">${h.tag}</span>
+      <span class="htag-cnt">${h.cnt.toLocaleString()}</span>
+    </div>`
+  ).join('');
+}
+
+function populateSchoolSelect() {
+  const dl = document.getElementById('school-suggestions');
+  SCHOOLS.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.name;
+    dl.appendChild(o);
+  });
+}
+
+// ── SELECT SCHOOL ──
+function selectSchool(id) {
+  currentSchool = SCHOOLS.find(s => s.id === id);
+  filterRoom = null;
+  document.getElementById('welcome').classList.add('hidden');
+  document.getElementById('school-view').classList.remove('hidden');
+  document.getElementById('sv-name').textContent = currentSchool.name;
+  document.getElementById('sv-region').textContent = currentSchool.region;
+  // badges
+  document.getElementById('sv-badges').innerHTML = currentSchool.badges.map(b =>
+    `<span class="badge ${b.cls}">${b.txt}</span>`
+  ).join('');
+  buildFloorPlan();
+  renderStories();
+  renderSchoolList();
+  document.getElementById('center').scrollTop = 0;
+}
+
+// ── FLOOR PLAN ──
+function buildFloorPlan() {
+  const dz = currentSchool.dangerZones;
+  const wrap = document.getElementById('fp-wrap');
+  const floors = ['옥상','3F','2F','1F','B1'];
+  let html = '';
+  floors.forEach(fl => {
+    const rooms = FLOORS.filter(r => r.floor === fl);
+    const isFull = rooms.length === 1 && rooms[0].full;
+    html += `<div class="fp-floor${isFull?' full':''}">`;
+    if (!isFull) html += `<span class="fp-floor-lbl">${fl}</span>`;
+    rooms.forEach(r => {
+      const d = dz[r.id];
+      const dcls = d===0?'d0':d===1?'d1':d===2?'d2':'';
+      const dot = dcls ? '<span class="room-dot"></span>' : '';
+      if (r.stairs) {
+        html += `<div class="room stairs" title="계단">↕</div>`;
+      } else {
+        const sfr = filterRoom===r.id?' sel':'';
+        html += `<div class="room ${dcls}${sfr}" id="room-${r.id}" onclick="filterByRoom('${r.id}')" title="${r.lbl}">
+          ${dot}<span class="room-lbl">${r.lbl}</span>
+        </div>`;
+      }
+    });
+    html += '</div>';
+  });
+  wrap.innerHTML = html;
+}
+
+function filterByRoom(roomId) {
+  if (filterRoom === roomId) {
+    filterRoom = null;
+    document.getElementById('fp-note').textContent = '구역을 클릭하면 해당 장소 괴담만 필터링됩니다';
+  } else {
+    filterRoom = roomId;
+    const r = FLOORS.find(f => f.id === roomId);
+    document.getElementById('fp-note').textContent = `'${r?r.lbl:roomId}' 관련 괴담을 보여줍니다 — 다시 클릭하면 해제`;
+  }
+  buildFloorPlan();
+  renderStories();
+}
+
+// ── STORIES ──
+function renderStories() {
+  const stories = filterRoom
+    ? currentSchool.stories.filter(s => s.room === filterRoom)
+    : currentSchool.stories;
+
+  const title = filterRoom
+    ? `${FLOORS.find(f=>f.id===filterRoom)?.lbl||filterRoom} 관련 괴담 (${stories.length}건)`
+    : `괴담 목록 (${stories.length}건)`;
+  document.getElementById('sf-title').textContent = title;
+
+  const el = document.getElementById('story-cards');
+  if (!stories.length) {
+    el.innerHTML = '<div style="color:var(--ui-muted);font-size:12px;padding:20px 0;text-align:center;font-family:var(--font-mono)">이 구역에서 접수된 괴담이 없습니다</div>';
+    return;
+  }
+  el.innerHTML = stories.map(s => `
+    <div class="scard">
+      <span class="scard-stamp ${s.stampCls}">${s.stampTxt}</span>
+      <div class="scard-top">
+        <span class="tag-loc">${s.loc}</span>
+        <span class="tag-time">${s.time}</span>
+        <span class="tag-type">${s.typeIcon}</span>
+      </div>
+      <div class="scard-title">${s.title}</div>
+      <div class="scard-body">${s.content}</div>
+      <div class="scard-footer">
+        ${s.hashtags.map(h=>`<span class="htag">${h}</span>`).join('')}
+        <span class="scard-votes">▲ ${s.votes}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── MODAL ──
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('analysis-area').innerHTML='';
+  document.getElementById('f-title').value='';
+  document.getElementById('f-content').value='';
+}
+function bgClose(e) { if(e.target===document.getElementById('modal')) closeModal(); }
+
+// ── CONTENT MODERATION ──
+const BLOCKED_KEYWORDS = [
+  {word:'왕따',    reason:'학교폭력 관련 내용은 등록할 수 없습니다.'},
+  {word:'따돌림',  reason:'학교폭력 관련 내용은 등록할 수 없습니다.'},
+  {word:'학교폭력',reason:'학교폭력 관련 내용은 등록할 수 없습니다.'},
+  {word:'집단폭행',reason:'폭력 관련 내용은 등록할 수 없습니다.'},
+  {word:'폭행',    reason:'폭력 관련 내용은 등록할 수 없습니다.'},
+  {word:'성폭력',  reason:'성범죄 관련 내용은 등록할 수 없습니다.'},
+  {word:'성희롱',  reason:'성범죄 관련 내용은 등록할 수 없습니다.'},
+  {word:'강간',    reason:'성범죄 관련 내용은 등록할 수 없습니다.'},
+  {word:'강제추행',reason:'성범죄 관련 내용은 등록할 수 없습니다.'},
+  {word:'몰카',    reason:'불법촬영 관련 내용은 등록할 수 없습니다.'},
+  {word:'불법촬영',reason:'불법촬영 관련 내용은 등록할 수 없습니다.'},
+  {word:'협박',    reason:'범죄 행위 관련 내용은 등록할 수 없습니다.'},
+  {word:'갈취',    reason:'범죄 행위 관련 내용은 등록할 수 없습니다.'},
+  {word:'사이버폭력',reason:'사이버폭력 관련 내용은 등록할 수 없습니다.'},
+  {word:'자살방법',reason:'해당 내용은 등록할 수 없습니다.'},
+  {word:'자해방법',reason:'해당 내용은 등록할 수 없습니다.'},
+];
+
+// 한국 성씨 + 이름 + 호칭 패턴 (예: 김철수 선생님, 박영희쌤, 이민준씨)
+const SURNAMES = '김|이|박|최|정|강|조|윤|장|임|한|오|서|신|권|황|안|송|류|전|홍|고|문|양|손|배|백|허|유|남|심|노|하|곽|성|차|주|우|구|나|진|지|엄|채|원|방|천|공|현|함|변|염|추|도|석|선|마|길|명|복|표|제|모|위|여|피|옥|육|인|맹';
+const HONORIFICS = '선생님|선생|교사|쌤|교장|교감|학생|학주|씨|군|양|님|반장|회장';
+const NAME_PATTERN = new RegExp(`(${SURNAMES})[가-힣]{1,3}\\s*(${HONORIFICS})`, 'g');
+// 성씨 + 2글자 이름만 붙은 경우 (호칭 없이 "김철수가", "이영희를" 등)
+const BARE_NAME_PATTERN = new RegExp(`(${SURNAMES})([가-힣]{2})(이|가|을|를|은|는|의|도|만|과|와|한테|에게|한|이가|가가)`, 'g');
+
+function validateContent(title, content) {
+  const combined = title + ' ' + content;
+
+  // 1. 차단 키워드 검사
+  for (const {word, reason} of BLOCKED_KEYWORDS) {
+    if (combined.includes(word)) {
+      return { ok: false, flagged: `'${word}'`, reason, tip: '괴담은 초자연적 현상과 장소에 관한 내용이어야 합니다.' };
+    }
+  }
+
+  // 2. 이름 + 호칭 패턴 (김철수 선생님 등)
+  const nameMatch = combined.match(NAME_PATTERN);
+  if (nameMatch) {
+    return {
+      ok: false,
+      flagged: `'${nameMatch[0]}'`,
+      reason: '특정 인물의 실명으로 보이는 표현이 포함되어 있습니다.',
+      tip: `실명 대신 '담임 선생님', '어떤 선생님', '한 학생' 등의 표현으로 바꿔주세요.`,
+    };
+  }
+
+  // 3. 성씨 + 이름 조합 (호칭 없이 문장 속 실명)
+  const bareMatch = combined.match(BARE_NAME_PATTERN);
+  if (bareMatch) {
+    return {
+      ok: false,
+      flagged: `'${bareMatch[0].slice(0, -1)}'`,
+      reason: '특정 인물을 지칭하는 실명으로 보이는 표현이 포함되어 있습니다.',
+      tip: `실명 대신 '그 학생', '한 친구', '어떤 사람' 등의 표현으로 바꿔주세요.`,
+    };
+  }
+
+  return { ok: true };
+}
+
+function renderRejection(v) {
+  return `<div class="aresult rejected">
+    <div class="aresult-hdr">◈ 등록 불가 — 내용 검토 필요</div>
+    <div class="abody">
+      <div style="text-align:center;padding:8px 0">
+        <div class="rejected-stamp">REJECTED</div>
+      </div>
+      <p class="rejected-msg"><strong>감지된 표현:</strong> ${v.flagged}<br>${v.reason}</p>
+      <div class="rejected-tip">💡 <strong>수정 방법:</strong> ${v.tip}</div>
+    </div>
+  </div>`;
+}
+
+// ── ANALYSIS ──
+function doAnalyze() {
+  const title = document.getElementById('f-title').value.trim();
+  const content = document.getElementById('f-content').value.trim();
+  const location = document.getElementById('f-location').value;
+  const time = document.getElementById('f-time').value;
+  if (!title || !content) { alert('제목과 내용을 입력해주세요.'); return; }
+
+  const area = document.getElementById('analysis-area');
+
+  // 먼저 검증 실행
+  const validation = validateContent(title, content);
+  if (!validation.ok) {
+    area.innerHTML = renderRejection(validation);
+    return;
+  }
+
+  area.innerHTML = `<div class="aresult"><div class="aresult-hdr">◈ 분석 중...</div>
+    <div class="scanning">
+      <div class="scan-line">키워드 추출 중...</div>
+      <div class="scan-line">유형 분류 중...</div>
+      <div class="scan-line">위험도 산정 중<span class="scan-cur">_</span></div>
+    </div></div>`;
+
+  setTimeout(() => {
+    const result = analyzeStory(title, content, location, time);
+    area.innerHTML = renderAnalysis(result);
+  }, 1200);
+}
+
+function analyzeStory(title, content, location, time) {
+  const text = (title+' '+content).toLowerCase();
+
+  let type = '기이한 현상'; let typeIcon = '⚡';
+  if (/귀신|유령|령|흐느|울음|얼굴이/.test(text)) { type='귀신 출몰'; typeIcon='👻'; }
+  else if (/저주|빌리|금기|만지면|쳐다보/.test(text)) { type='저주·금기'; typeIcon='🚫'; }
+  else if (/소리|노크|피아노|목소리|튀기|들린/.test(text)) { type='소리·환청'; typeIcon='🎵'; }
+  else if (/사라|실종|없어|등교/.test(text)) { type='실종·사고'; typeIcon='⚠️'; }
+  else if (/규칙|하면 안|만약|절대/.test(text)) { type='규칙형'; typeIcon='📋'; }
+
+  let danger = 2; let stampCls = 'y'; let stampTxt = '목격담 있음';
+  if (/귀신|저주|절대|죽|흐느|사라지|실종/.test(text)) { danger=0; stampCls='r'; stampTxt='절대금지'; }
+  else if (/여러|복수|계속|반복|많은|자주/.test(text)) { danger=1; stampCls='a'; stampTxt='주의요망'; }
+  else if (/카더라|것 같|소문|루머/.test(text)) { danger=3; stampCls='g'; stampTxt='루머 수준'; }
+
+  const hashtags = new Set();
+  hashtags.add(`#${location}조심`);
+  if (time==='야간자율학습') hashtags.add('#야자공포');
+  if (time==='방과후') hashtags.add('#방과후주의');
+  if (type.includes('귀신')) { hashtags.add('#귀신목격'); hashtags.add('#영적존재'); }
+  if (type.includes('소리')) { hashtags.add('#소리이상'); hashtags.add('#원인불명'); }
+  if (type.includes('저주')) { hashtags.add('#손대지마'); hashtags.add('#저주물건'); }
+  if (type.includes('기이')) { hashtags.add('#기이한현상'); hashtags.add('#확인필요'); }
+  if (type.includes('실종')) { hashtags.add('#실종주의'); }
+  if (danger===0) hashtags.add('#절대혼자가지마');
+  if (/화장실/.test(location)) hashtags.add('#화장실금지');
+  if (/옥상/.test(location)) hashtags.add('#옥상접근금지');
+
+  const dangerActions = {0:'야간 및 단독 접근 절대 금지. 즉시 담당 교사에게 제보 요망.',1:'단독 접근 자제. 2인 이상 동행 권고.',2:'해당 구역 통과 시 주의 요망.',3:'추가 제보 수집 후 재분류 예정.'};
+
+  return { type, typeIcon, location, time, danger, stampCls, stampTxt,
+    hashtags:[...hashtags].slice(0,5), action: dangerActions[danger] };
+}
+
+function renderAnalysis(r) {
+  return `<div class="aresult">
+    <div class="aresult-hdr">◈ 분류 완료 — 제보 내용 요약</div>
+    <div class="abody">
+      <div class="arow"><span class="akey">장소</span><span class="aval">${r.location}</span></div>
+      <div class="arow"><span class="akey">시간대</span><span class="aval">${r.time}</span></div>
+      <div class="arow"><span class="akey">유형</span><span class="aval">${r.typeIcon} ${r.type}</span></div>
+      <div class="arow"><span class="akey">위험도</span><span class="aval"><span class="astamp ${r.stampCls}">${r.stampTxt}</span></span></div>
+      <div class="arow"><span class="akey">해시태그</span><div class="aval"><div class="atags">${r.hashtags.map(h=>`<span class="atag">${h}</span>`).join('')}</div></div></div>
+      <div class="arow"><span class="akey">조치</span><span class="aval" style="font-size:11px;color:var(--ink2)">${r.action}</span></div>
+    </div>
+    <div style="padding:0 13px 14px">
+      <button class="btn-submit" onclick="submitStory()">등록하기</button>
+    </div>
+  </div>`;
+}
+
+function submitStory() {
+  const schoolName = document.getElementById('f-school').value.trim();
+  const title = document.getElementById('f-title').value.trim();
+  const content = document.getElementById('f-content').value.trim();
+  const location = document.getElementById('f-location').value;
+  const time = document.getElementById('f-time').value;
+  if (!schoolName || !title || !content) return;
+
+  // 기존 학교 찾거나 새로 생성
+  let school = SCHOOLS.find(s => s.name === schoolName);
+  if (!school) {
+    school = {
+      id: Date.now(), name: schoolName, region: '지역 미상', danger: 1,
+      badges:[{cls:'y', txt:'새로 등록된 학교'}],
+      dangerZones:{}, stories:[],
+    };
+    SCHOOLS.push(school);
+    // datalist에 추가
+    const dl = document.getElementById('school-suggestions');
+    const o = document.createElement('option');
+    o.value = schoolName;
+    dl.appendChild(o);
+    renderSchoolList();
+    document.getElementById('school-cnt').textContent = SCHOOLS.length;
+    document.getElementById('s-schools').textContent = SCHOOLS.length;
+  }
+
+  const result = analyzeStory(title, content, location, time);
+  const newStory = {
+    id: Date.now(), title, content, loc: location, room: '', time,
+    type: result.type, typeIcon: result.typeIcon, danger: result.danger,
+    stampCls: result.stampCls, stampTxt: result.stampTxt,
+    hashtags: result.hashtags, votes: 1,
+  };
+  school.stories.unshift(newStory);
+
+  // update counts
+  document.getElementById('s-stories').textContent =
+    SCHOOLS.reduce((a,s)=>a+s.stories.length,0);
+
+  closeModal();
+  showToast(`'${title}' 제보가 등록되었습니다`);
+
+  if (currentSchool && currentSchool.id === schoolId) {
+    renderStories();
+  }
+  renderSchoolList();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+init();
+</script>
