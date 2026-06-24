@@ -389,6 +389,68 @@ body::before{
   transition:all 0.3s ease;
 }
 .toast.show{transform:translateY(0);opacity:1}
+
+/* ── MOBILE ── */
+.tab-bar,.fab{display:none}
+@media(max-width:767px){
+  html,body{height:100%;overflow:hidden}
+  .hdr{padding:8px 14px;gap:12px}
+  .hdr-div,.hdr-stats{display:none}
+  .logo-num{font-size:30px}
+  .btn-report{display:none}
+  .layout{grid-template-columns:1fr}
+  .school-col,.right-col{display:none}
+  .school-col.m-show,.right-col.m-show{
+    display:flex;flex-direction:column;
+    position:fixed;top:48px;left:0;right:0;
+    bottom:calc(56px + env(safe-area-inset-bottom));
+    z-index:200;overflow-y:auto;
+  }
+  .school-col.m-show::-webkit-scrollbar,
+  .right-col.m-show::-webkit-scrollbar{width:3px}
+  .center-col{display:flex;flex-direction:column}
+  .fp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .fp-floor{min-width:460px}
+  .sv-hdr{padding:14px 16px 12px}
+  .fp-section,.sf-section{padding:12px 16px}
+  .sec-title{font-size:8px}
+  .room{height:38px}
+  .room-lbl{font-size:8px}
+  .scard-title{font-size:13px;padding-right:60px}
+  .welcome .w-num{font-size:72px;letter-spacing:-5px}
+  .welcome .w-txt{font-size:12px}
+  .tab-bar{
+    display:flex;flex-shrink:0;
+    border-top:1px solid var(--border);
+    background:var(--panel);
+    padding-bottom:env(safe-area-inset-bottom);
+    z-index:100;
+  }
+  .tab-btn{
+    flex:1;padding:9px 0;
+    background:none;border:none;color:var(--ui-muted);
+    font-family:var(--font-ko);font-size:10px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    border-top:2px solid transparent;transition:color 0.12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab-btn.active{color:var(--ui);border-top-color:var(--red)}
+  .tab-icon{font-size:18px;line-height:1}
+  .fab{
+    display:flex;position:fixed;right:16px;
+    bottom:calc(56px + env(safe-area-inset-bottom) + 14px);
+    width:50px;height:50px;border-radius:50%;
+    background:var(--red);color:#fff;border:none;
+    font-size:24px;line-height:1;
+    align-items:center;justify-content:center;
+    cursor:pointer;z-index:150;
+    box-shadow:0 3px 16px rgba(191,0,24,0.45);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .toast{bottom:calc(56px + env(safe-area-inset-bottom) + 12px)}
+  .modal-ov{align-items:flex-end}
+  .modal{max-height:92vh}
+}
 </style>
 
 <!-- ── HEADER ── -->
@@ -535,6 +597,20 @@ body::before{
   </div>
 </div>
 
+<!-- ── MOBILE TAB BAR ── -->
+<nav class="tab-bar">
+  <button class="tab-btn" data-tab="schools" onclick="switchTab('schools')">
+    <span class="tab-icon">🏫</span>학교목록
+  </button>
+  <button class="tab-btn active" data-tab="map" onclick="switchTab('map')">
+    <span class="tab-icon">👁</span>괴담지도
+  </button>
+  <button class="tab-btn" data-tab="trending" onclick="switchTab('trending')">
+    <span class="tab-icon">🔥</span>트렌딩
+  </button>
+</nav>
+<button class="fab" onclick="openModal()" aria-label="괴담 제보">+</button>
+
 <!-- toast -->
 <div class="toast" id="toast"></div>
 
@@ -641,12 +717,65 @@ const FLOORS = [
   {id:'basement',     lbl:'지하창고',   floor:'B1', full:true},
 ];
 
+// ── LOCALSTORAGE ──
+const STORAGE_KEY = '44hours_v1';
+const SEED_IDS = new Set([1,2,3,4]);
+
+function saveToStorage() {
+  const data = [];
+  SCHOOLS.forEach(s => {
+    s.stories.forEach(st => {
+      if (st.userSubmitted) {
+        data.push({
+          schoolName:s.name, schoolId:s.id,
+          schoolRegion:s.region, schoolDanger:s.danger,
+          isNewSchool:!SEED_IDS.has(s.id),
+          ...st,
+        });
+      }
+    });
+  });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e){}
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    JSON.parse(raw).forEach(st => {
+      let school = SCHOOLS.find(s => s.id===st.schoolId || s.name===st.schoolName);
+      if (!school) {
+        school = {
+          id:st.schoolId, name:st.schoolName,
+          region:st.schoolRegion||'지역 미상', danger:st.schoolDanger||1,
+          badges:[{cls:'y',txt:'새로 등록된 학교'}],
+          dangerZones:{}, stories:[],
+        };
+        SCHOOLS.push(school);
+      }
+      if (!school.stories.find(s => s.id===st.id)) school.stories.push(st);
+    });
+  } catch(e){}
+}
+
+// ── MOBILE TAB SWITCHING ──
+function switchTab(tab) {
+  document.querySelector('.school-col').classList.remove('m-show');
+  document.querySelector('.right-col').classList.remove('m-show');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-tab="${tab}"]`);
+  if (btn) btn.classList.add('active');
+  if (tab==='schools') document.querySelector('.school-col').classList.add('m-show');
+  if (tab==='trending') document.querySelector('.right-col').classList.add('m-show');
+}
+
 // ── STATE ──
 let currentSchool = null;
 let filterRoom = null;
 
 // ── INIT ──
 function init() {
+  loadFromStorage();
   renderSchoolList();
   renderTrending();
   populateSchoolSelect();
@@ -706,6 +835,7 @@ function selectSchool(id) {
   renderStories();
   renderSchoolList();
   document.getElementById('center').scrollTop = 0;
+  if (window.innerWidth <= 767) switchTab('map');
 }
 
 // ── FLOOR PLAN ──
@@ -982,20 +1112,18 @@ function submitStory() {
     id: Date.now(), title, content, loc: location, room: '', time,
     type: result.type, typeIcon: result.typeIcon, danger: result.danger,
     stampCls: result.stampCls, stampTxt: result.stampTxt,
-    hashtags: result.hashtags, votes: 1,
+    hashtags: result.hashtags, votes: 1, userSubmitted: true,
   };
   school.stories.unshift(newStory);
+  saveToStorage();
 
-  // update counts
   document.getElementById('s-stories').textContent =
     SCHOOLS.reduce((a,s)=>a+s.stories.length,0);
 
   closeModal();
   showToast(`'${title}' 제보가 등록되었습니다`);
 
-  if (currentSchool && currentSchool.id === schoolId) {
-    renderStories();
-  }
+  if (currentSchool && currentSchool.id === school.id) renderStories();
   renderSchoolList();
 }
 
